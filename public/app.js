@@ -36,7 +36,7 @@ const normKey = (s) => s.toLowerCase().replace(/\s+/g, '');
 const cleanName = (s) => s.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LEN);
 
 let toastTimer = null;
-function showToast(text, actionLabel, onAction, ms = 6000) {
+export function showToast(text, actionLabel, onAction, ms = 6000) {
   clearTimeout(toastTimer);
   el.toastText.textContent = text;
   if (actionLabel) {
@@ -187,8 +187,7 @@ function updateMeta() {
   el.count.textContent = `재료 ${n}개`;
   el.emptyHint.hidden = n > 0;
   el.btnClear.disabled = n === 0;
-  // Step 2 will enable this when n > 0; in Step 1 it stays inactive.
-  el.btnRecipes.disabled = true;
+  // The "recommend recipes" button is managed by recipes.js (Step 2).
 }
 
 function render() {

@@ -76,10 +76,102 @@
         <span class="dot dot-manual"></span> 직접 추가
       </div>
 
-      <button id="btn-recipes" class="btn btn-block" type="button" disabled
-              title="2단계에서 제공될 기능이에요">레시피 추천받기 ▶ (2단계에서 활성화)</button>
+      <details id="options" class="options">
+        <summary>추천 조건 <span id="options-summary" class="muted small"></span></summary>
+        <div class="opt-grid">
+          <div class="opt">
+            <span id="opt-servings-label" class="opt-label">인원수</span>
+            <div class="stepper" role="group" aria-labelledby="opt-servings-label">
+              <button id="servings-minus" class="btn btn-small" type="button" aria-label="인원수 줄이기">−</button>
+              <output id="servings-value" aria-live="polite">2</output>
+              <button id="servings-plus" class="btn btn-small" type="button" aria-label="인원수 늘리기">+</button>
+            </div>
+          </div>
+          <div class="opt">
+            <label for="opt-time" class="opt-label">최대 조리 시간</label>
+            <select id="opt-time">
+              <option value="15">15분</option>
+              <option value="30" selected>30분</option>
+              <option value="60">60분</option>
+              <option value="0">제한 없음</option>
+            </select>
+          </div>
+          <div class="opt">
+            <label for="opt-meal" class="opt-label">식사 종류</label>
+            <select id="opt-meal">
+              <option value="any" selected>상관없음</option>
+              <option value="breakfast">아침</option>
+              <option value="lunch">점심</option>
+              <option value="dinner">저녁</option>
+              <option value="snack">간식</option>
+            </select>
+          </div>
+          <div class="opt opt-wide">
+            <label for="opt-exclude-input" class="opt-label">제외 재료 · 알레르기</label>
+            <ul id="exclude-chips" class="chips chips-small" aria-label="제외 재료 목록"></ul>
+            <input id="opt-exclude-input" type="text" maxlength="100" placeholder="예: 땅콩, 새우 (Enter로 추가)">
+          </div>
+          <label class="opt opt-wide opt-check">
+            <input id="opt-pantry" type="checkbox" checked>
+            소금·후추·기름·간장·설탕 같은 기본 양념은 집에 있다고 가정
+          </label>
+        </div>
+      </details>
+
+      <button id="btn-recipes" class="btn btn-primary btn-block" type="button" disabled>레시피 추천받기 ▶</button>
+    </section>
+
+    <section id="recipes-section" class="card wide" aria-labelledby="step3-title" hidden>
+      <h2 id="step3-title"><span class="step-no">③</span> 추천 레시피</h2>
+
+      <div id="stale-banner" class="stale-banner" role="status" hidden>
+        <span>재료나 조건이 바뀌었어요 — 새로 추천받아 보세요.</span>
+        <button id="btn-stale-refresh" class="btn btn-small" type="button">다시 추천받기</button>
+      </div>
+
+      <div id="recipe-loading" hidden>
+        <div class="status" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>레시피를 만드는 중… (최대 1분 30초 걸릴 수 있어요)</span>
+          <button id="btn-cancel-recipes" class="btn btn-small" type="button">취소</button>
+        </div>
+        <div class="recipe-grid" aria-hidden="true">
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </div>
+
+      <div id="recipe-error" class="error-box" role="alert" hidden>
+        <span id="recipe-error-text"></span>
+        <button id="btn-recipe-retry" class="btn btn-small" type="button">다시 시도</button>
+      </div>
+
+      <div id="recipe-cards" class="recipe-grid"></div>
+
+      <div id="recipe-actions" class="row" hidden>
+        <button id="btn-regenerate" class="btn" type="button">다른 레시피 보기</button>
+        <button id="btn-edit-ingredients" class="btn btn-ghost" type="button">재료 수정하러 가기</button>
+      </div>
+      <p class="muted small">⚠️ AI가 만든 레시피예요. 조리 전에 재료 상태와 알레르기 정보를 직접 확인하세요.</p>
     </section>
   </main>
+
+  <dialog id="recipe-dialog" class="dialog" aria-labelledby="dlg-title">
+    <div class="dlg-head">
+      <h3 id="dlg-title"></h3>
+      <button id="dlg-close" class="btn btn-small" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p id="dlg-summary" class="muted"></p>
+    <p id="dlg-meta" class="dlg-meta"></p>
+    <h4>재료</h4>
+    <ul id="dlg-ingredients" class="dlg-ingredients"></ul>
+    <h4>조리 순서</h4>
+    <ol id="dlg-steps" class="dlg-steps"></ol>
+    <p id="dlg-tips" class="dlg-tips" hidden></p>
+    <div class="row">
+      <!-- Step 3 enables saving (profile + Supabase); hidden until then. -->
+      <button id="btn-save-recipe" class="btn btn-primary" type="button" hidden>♡ 저장</button>
+    </div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-text"></span>
@@ -87,5 +179,6 @@
   </div>
 
   <script src="/app.js" type="module"></script>
+  <script src="/recipes.js" type="module"></script>
 </body>
 </html>

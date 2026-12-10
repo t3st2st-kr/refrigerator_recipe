@@ -81,7 +81,7 @@ body {
 .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
 .btn-ghost { background: transparent; }
-.btn-small { padding: 4px 10px; font-size: 0.85rem; }
+.btn-small { padding: 4px 10px; font-size: 0.85rem; white-space: nowrap; flex-shrink: 0; }
 .btn-block { width: 100%; margin-top: 4px; }
 
 /* Status / errors */
@@ -147,3 +147,73 @@ body {
 .toast-action {
   font: inherit; background: none; border: 0; color: #9fe0bb; font-weight: 700; cursor: pointer;
 }
+
+/* ---------------- Step 2: options, recipes ---------------- */
+.card.wide { grid-column: 1 / -1; }
+
+.options { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 8px 0 12px; }
+.options summary { cursor: pointer; font-weight: 600; }
+.options summary:focus-visible { outline: 3px solid rgba(31, 122, 77, 0.35); border-radius: 6px; }
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.opt { display: flex; flex-direction: column; gap: 6px; }
+.opt-wide { grid-column: 1 / -1; }
+.opt-label { font-size: 0.88rem; color: var(--muted); }
+.opt select, .opt input[type="text"] {
+  font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+.opt select:focus-visible, .opt input[type="text"]:focus-visible { outline: 3px solid rgba(31, 122, 77, 0.35); border-color: var(--primary); }
+.opt-check { flex-direction: row; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; }
+.stepper { display: inline-flex; align-items: center; gap: 12px; }
+.stepper output { min-width: 1.5em; text-align: center; font-weight: 700; }
+.chips-small { margin: 0; }
+.chips-small .chip { padding-left: 10px; }
+.chip-text { padding: 4px 2px; }
+
+.stale-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #fff6e5; color: #7a4b00; border: 1px solid #f0d49a; border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 12px; font-size: 0.92rem;
+}
+
+.recipe-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 12px 0; }
+@media (min-width: 720px) { .recipe-grid { grid-template-columns: repeat(3, 1fr); } }
+.recipe-card {
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; display: flex; flex-direction: column; gap: 6px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.recipe-card:hover { border-color: var(--primary); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
+.recipe-card:focus-visible { outline: 3px solid rgba(31, 122, 77, 0.35); border-color: var(--primary); }
+.recipe-card h3 { margin: 0; font-size: 1.05rem; }
+.recipe-card p { margin: 0; font-size: 0.92rem; flex: 1; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; margin-top: 6px; }
+.badge { padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: 0.82rem; }
+.badge-full { background: #dff3e6; color: #17603c; }
+.badge-most { background: #fff1cf; color: #7a4b00; }
+.badge-low { background: #fde4e1; color: #9a2018; }
+
+.skeleton {
+  height: 150px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: linear-gradient(90deg, #eef1ee 25%, #f8faf8 37%, #eef1ee 63%);
+  background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.dialog {
+  width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto;
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; color: var(--text);
+}
+.dialog::backdrop { background: rgba(20, 30, 25, 0.5); }
+.dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dlg-head h3 { margin: 0; font-size: 1.25rem; }
+.dlg-meta { font-size: 0.9rem; color: var(--muted); margin: 4px 0 8px; }
+.dialog h4 { margin: 16px 0 6px; }
+.dlg-ingredients { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dlg-ingredients li { display: flex; gap: 8px; align-items: baseline; }
+.ing-mark { width: 1.4em; text-align: center; font-weight: 700; }
+.ing-have .ing-mark { color: var(--primary); }
+.ing-missing { color: #9a2018; font-weight: 600; }
+.dlg-steps { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.dlg-tips { background: #f3f5f3; border-radius: 10px; padding: 10px 12px; margin: 14px 0 0; }
