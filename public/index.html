@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>냉장고 레시피 - 재료 인식</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span aria-hidden="true">🧊</span> 냉장고 레시피</div>
+    <nav id="profile-slot" class="profile-slot" aria-label="프로필"></nav>
+  </header>
+
+  <main class="layout">
+    <section class="card" aria-labelledby="step1-title">
+      <h2 id="step1-title"><span class="step-no">①</span> 냉장고 사진을 올려주세요</h2>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="사진을 끌어다 놓거나 눌러서 파일 선택">
+        <div id="dz-empty" class="dz-empty">
+          <div class="dz-icon" aria-hidden="true">📷</div>
+          <p><strong>사진을 여기로 끌어다 놓으세요</strong></p>
+          <p class="muted">또는 눌러서 파일 선택 · JPG/PNG/WEBP · 최대 10MB</p>
+        </div>
+        <img id="preview" class="preview" alt="업로드한 냉장고 사진 미리보기" hidden>
+      </div>
+      <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+
+      <p id="upload-error" class="error" role="alert" hidden></p>
+
+      <div class="row">
+        <button id="btn-pick" class="btn" type="button">파일 선택</button>
+        <button id="btn-replace" class="btn" type="button" hidden>다른 사진으로 교체</button>
+        <button id="btn-remove" class="btn btn-ghost" type="button" hidden>사진 삭제</button>
+      </div>
+
+      <button id="btn-recognize" class="btn btn-primary btn-block" type="button" disabled>
+        재료 인식하기
+      </button>
+      <div id="recognize-status" class="status" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span><span id="recognize-status-text">재료를 찾는 중…</span>
+      </div>
+      <div id="recognize-error" class="error-box" role="alert" hidden>
+        <span id="recognize-error-text"></span>
+        <button id="btn-retry" class="btn btn-small" type="button">다시 시도</button>
+      </div>
+
+      <p class="muted small">🔒 사진은 재료 인식을 위해 외부 AI 서비스(OpenRouter와 모델 제공자)로 전송돼요.
+        이 앱의 서버에는 저장하지 않지만, 제공자 쪽 처리 방침은 따로 적용될 수 있어요.
+        개인정보(얼굴, 우편물, 문서 등)가 찍힌 사진은 올리지 마세요.</p>
+    </section>
+
+    <section class="card" aria-labelledby="step2-title">
+      <h2 id="step2-title"><span class="step-no">②</span> 재료 확인 · 수정</h2>
+      <p class="muted">인식이 틀렸다면 재료를 눌러 이름을 고치거나 ✕로 지우고, 빠진 재료는 직접 추가하세요.</p>
+
+      <p id="empty-hint" class="empty-hint">아직 재료가 없어요. 사진을 인식하거나 아래에서 직접 추가해 주세요.</p>
+      <ul id="chips" class="chips" aria-label="재료 목록"></ul>
+
+      <form id="add-form" class="add-form" autocomplete="off">
+        <label for="add-input" class="sr-only">재료 추가</label>
+        <input id="add-input" type="text" maxlength="200" placeholder="재료 입력 (쉼표로 여러 개: 양파, 대파, 두부)">
+        <button class="btn btn-primary" type="submit">추가</button>
+      </form>
+      <p id="add-msg" class="msg" role="status" aria-live="polite"></p>
+
+      <div class="row between">
+        <span id="count" class="muted">재료 0개</span>
+        <button id="btn-clear" class="btn btn-ghost" type="button" disabled>전체 지우기</button>
+      </div>
+
+      <div class="legend muted small">
+        <span class="dot dot-ai"></span> AI 인식
+        <span class="dot dot-manual"></span> 직접 추가
+      </div>
+
+      <button id="btn-recipes" class="btn btn-block" type="button" disabled
+              title="2단계에서 제공될 기능이에요">레시피 추천받기 ▶ (2단계에서 활성화)</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-action" class="toast-action" type="button" hidden></button>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
