@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { extractIngredients, validateImageDataUrl } from './lib/ingredients.js';
 import { ApiError, chatCompletion } from './lib/openrouter.js';
 import { validateRecipeRequest, buildMessages, extractRecipes, processRecipes } from './lib/recipes.js';
+import { supabaseConfig, bearerToken, getUserFromToken, deleteUserAccount, getExcludedIngredients } from './lib/supabase.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -57,6 +58,10 @@ function clientAbortSignal(req, res) {
 /** Only parse/shape failures and generic upstream hiccups are worth a second attempt. */
 const isRetryable = (e) => e instanceof ApiError && e.code === 'UPSTREAM' && e.status === 502;
 
+const supabase = supabaseConfig();
+const authEnabled = Boolean(supabase.url && supabase.publishableKey);
+if (!authEnabled) console.warn('Supabase is not configured: sign-in and saving recipes are disabled.');
+
 const app = express();
 app.disable('x-powered-by');
 
@@ -64,7 +69,7 @@ app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    `default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'${authEnabled ? ` ${supabase.url}` : ''}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`
   );
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -136,9 +141,52 @@ app.post('/api/recognize', makeLimiter(20), express.json({ limit: '12mb' }), asy
   }
 });
 
+/* ---------------- accounts (Supabase) ---------------- */
+// The browser talks to Supabase directly with the publishable key (protected by RLS).
+app.get('/api/config', (req, res) => {
+  res.json(authEnabled
+    ? { auth: true, supabaseUrl: supabase.url, supabasePublishableKey: supabase.publishableKey }
+    : { auth: false });
+});
+
+app.get('/vendor/supabase.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'));
+});
+
+// Account deletion needs the secret key, so it goes through the server. The user is taken
+// from the verified token only - never from the request body or URL.
+app.delete('/api/me', makeLimiter(5), async (req, res) => {
+  if (!authEnabled || !supabase.secretKey) {
+    return res.status(503).json({ error: { code: 'CONFIG', message: '계정 기능이 설정되지 않았어요.' } });
+  }
+  const token = bearerToken(req);
+  const unauthorized = () => res.status(401).json({ error: { code: 'UNAUTHORIZED', message: '다시 로그인해 주세요.' } });
+  if (!token) return unauthorized();
+  try {
+    const user = await getUserFromToken(token);
+    if (!user) return unauthorized();
+    await deleteUserAccount(user.id); // profile and saved recipes cascade in the database
+    res.status(204).end();
+  } catch (e) {
+    console.error('[delete-account] failed:', e?.status || e?.name || 'unknown');
+    res.status(502).json({ error: { code: 'UPSTREAM', message: '계정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.' } });
+  }
+});
+
 /* ---------------- recipe generation (text) ---------------- */
 app.post('/api/recipes', makeLimiter(10), express.json({ limit: '100kb' }), async (req, res) => {
-  const v = validateRecipeRequest(req.body);
+  let body = req.body;
+  // Signed in: also apply the profile's excluded ingredients (allergies) on the server.
+  const token = bearerToken(req);
+  if (token && body && typeof body === 'object') {
+    const saved = await getExcludedIngredients(token);
+    if (saved.length) {
+      const asked = Array.isArray(body.options?.exclude) ? body.options.exclude : [];
+      // Profile entries first so the 20-item cap never drops a saved allergy.
+      body = { ...body, options: { ...body.options, exclude: [...new Set([...saved, ...asked])] } };
+    }
+  }
+  const v = validateRecipeRequest(body);
   if (!v.ok) return res.status(400).json({ error: { code: 'BAD_REQUEST', message: v.message } });
   const input = v.value;
 

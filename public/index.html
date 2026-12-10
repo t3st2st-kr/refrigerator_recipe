@@ -13,7 +13,37 @@
     <nav id="profile-slot" class="profile-slot" aria-label="프로필"></nav>
   </header>
 
-  <main class="layout">
+  <main id="saved-view" class="saved-view" aria-labelledby="saved-title" hidden>
+    <section class="card">
+      <div class="saved-head">
+        <h2 id="saved-title" tabindex="-1">내 레시피</h2>
+        <button id="btn-saved-back" class="btn" type="button">← 추천 화면으로</button>
+      </div>
+      <div class="saved-tools">
+        <label for="saved-search" class="sr-only">제목이나 재료로 검색</label>
+        <input id="saved-search" type="search" maxlength="50" placeholder="제목이나 재료로 검색">
+        <label for="saved-sort" class="sr-only">정렬</label>
+        <select id="saved-sort">
+          <option value="new">최신 저장순</option>
+          <option value="old">오래된 순</option>
+          <option value="time">조리 시간 짧은 순</option>
+        </select>
+      </div>
+      <p id="saved-status" class="muted" role="status" aria-live="polite"></p>
+      <div id="saved-error" class="error-box" role="alert" hidden>
+        <span id="saved-error-text"></span>
+        <button id="btn-saved-retry" class="btn btn-small" type="button">다시 시도</button>
+      </div>
+      <div id="saved-empty" class="empty-hint" hidden>
+        <p id="saved-empty-text">아직 저장한 레시피가 없어요.</p>
+        <button id="btn-saved-empty-go" class="btn btn-primary" type="button">레시피 추천받으러 가기</button>
+      </div>
+      <div id="saved-cards" class="recipe-grid"></div>
+      <button id="btn-saved-more" class="btn btn-block" type="button" hidden>더 보기</button>
+    </section>
+  </main>
+
+  <main id="main-view" class="layout">
     <section class="card" aria-labelledby="step1-title">
       <h2 id="step1-title"><span class="step-no">①</span> 냉장고 사진을 올려주세요</h2>
 
@@ -168,9 +198,78 @@
     <ol id="dlg-steps" class="dlg-steps"></ol>
     <p id="dlg-tips" class="dlg-tips" hidden></p>
     <div class="row">
-      <!-- Step 3 enables saving (profile + Supabase); hidden until then. -->
-      <button id="btn-save-recipe" class="btn btn-primary" type="button" hidden>♡ 저장</button>
+      <button id="btn-save-recipe" class="btn btn-primary" type="button" aria-pressed="false" hidden>♡ 저장</button>
+      <button id="btn-delete-recipe" class="btn btn-danger" type="button" hidden>삭제</button>
     </div>
+    <p id="dlg-msg" class="msg" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="auth-dialog" class="dialog dialog-narrow" aria-labelledby="auth-title">
+    <div class="dlg-head">
+      <h3 id="auth-title">로그인</h3>
+      <button id="auth-close" class="btn btn-small" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p id="auth-reason" class="muted" hidden></p>
+    <form id="auth-form" class="form">
+      <label id="auth-nickname-row" hidden>닉네임
+        <input id="auth-nickname" type="text" minlength="2" maxlength="20" autocomplete="nickname">
+      </label>
+      <label>이메일
+        <input id="auth-email" type="email" required maxlength="254" autocomplete="email">
+      </label>
+      <label id="auth-password-row">비밀번호
+        <input id="auth-password" type="password" minlength="8" maxlength="72" autocomplete="current-password">
+      </label>
+      <p id="auth-msg" class="msg" role="alert"></p>
+      <button id="auth-resend" class="btn btn-small" type="button" hidden>확인 메일 다시 보내기</button>
+      <button id="auth-submit" class="btn btn-primary btn-block" type="submit">로그인</button>
+    </form>
+    <div class="auth-links">
+      <button id="auth-to-signup" class="link" type="button">처음이에요 — 가입하기</button>
+      <button id="auth-to-login" class="link" type="button" hidden>이미 계정이 있어요 — 로그인</button>
+      <button id="auth-to-reset" class="link" type="button">비밀번호를 잊었어요</button>
+    </div>
+  </dialog>
+
+  <dialog id="profile-dialog" class="dialog dialog-narrow" aria-labelledby="profile-title">
+    <div class="dlg-head">
+      <h3 id="profile-title">프로필 설정</h3>
+      <button id="profile-close" class="btn btn-small" type="button" aria-label="닫기">✕</button>
+    </div>
+    <form id="profile-form" class="form">
+      <label>닉네임
+        <input id="pf-nickname" type="text" required minlength="2" maxlength="20">
+      </label>
+      <label>기본 인원수
+        <select id="pf-servings">
+          <option value="1">1명</option><option value="2">2명</option><option value="3">3명</option>
+          <option value="4">4명</option><option value="5">5명</option><option value="6">6명</option>
+        </select>
+      </label>
+      <label>선호 조리 시간
+        <select id="pf-time">
+          <option value="15">15분</option><option value="30">30분</option>
+          <option value="60">60분</option><option value="0">제한 없음</option>
+        </select>
+      </label>
+      <label>제외 재료 · 알레르기
+        <input id="pf-exclude-input" type="text" maxlength="100" placeholder="예: 땅콩, 새우 (Enter로 추가)">
+      </label>
+      <ul id="pf-exclude-chips" class="chips chips-small" aria-label="제외 재료 목록"></ul>
+      <p id="pf-msg" class="msg" role="status"></p>
+      <button class="btn btn-primary btn-block" type="submit">저장</button>
+    </form>
+    <hr>
+    <form id="password-form" class="form">
+      <label>새 비밀번호 (8자 이상)
+        <input id="pf-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+      </label>
+      <p id="pw-msg" class="msg" role="status"></p>
+      <button class="btn" type="submit">비밀번호 변경</button>
+    </form>
+    <hr>
+    <button id="btn-delete-account" class="btn btn-danger" type="button">프로필 삭제 (탈퇴)</button>
+    <p id="del-msg" class="msg" role="alert"></p>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
@@ -178,7 +277,10 @@
     <button id="toast-action" class="toast-action" type="button" hidden></button>
   </div>
 
+  <script src="/vendor/supabase.js" defer></script>
   <script src="/app.js" type="module"></script>
   <script src="/recipes.js" type="module"></script>
+  <script src="/auth.js" type="module"></script>
+  <script src="/saved.js" type="module"></script>
 </body>
 </html>

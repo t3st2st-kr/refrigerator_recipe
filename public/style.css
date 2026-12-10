@@ -217,3 +217,37 @@ body {
 .ing-missing { color: #9a2018; font-weight: 600; }
 .dlg-steps { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
 .dlg-tips { background: #f3f5f3; border-radius: 10px; padding: 10px 12px; margin: 14px 0 0; }
+
+/* ---------------- Step 3: accounts & saved recipes ---------------- */
+.profile-slot { display: flex; gap: 8px; align-items: center; }
+.menu { position: relative; }
+.menu summary { list-style: none; cursor: pointer; display: inline-block; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu-list {
+  position: absolute; right: 0; top: calc(100% + 4px); min-width: 140px; z-index: 5;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); padding: 4px; display: grid;
+}
+.menu-item { font: inherit; text-align: left; background: none; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text); }
+.menu-item:hover, .menu-item:focus-visible { background: #f0f3f0; }
+
+.dialog-narrow { width: min(420px, calc(100vw - 24px)); }
+.dialog hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
+.form { display: grid; gap: 10px; margin-top: 12px; }
+.form label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+.form input, .form select {
+  font: inherit; color: var(--text); padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+.form input:focus-visible, .form select:focus-visible { outline: 3px solid rgba(31, 122, 77, 0.35); border-color: var(--primary); }
+.form .msg { margin: 0; }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.link { font: inherit; font-size: 0.9rem; background: none; border: 0; padding: 4px 0; color: var(--primary); text-decoration: underline; cursor: pointer; }
+.btn-danger { color: var(--danger); border-color: #e8b4b0; }
+.btn-danger:hover:not(:disabled) { background: var(--danger-bg); }
+
+.saved-view { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+.saved-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.saved-head h2 { margin: 0; }
+.saved-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.saved-tools input, .saved-tools select { font: inherit; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.saved-tools input { flex: 1; min-width: 180px; }

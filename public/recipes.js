@@ -32,6 +32,20 @@ const st = {
 let abortCtl = null;
 let cancelledByUser = false;
 let openerCard = null;
+let sourceIngredients = []; // ingredients the shown recipes were generated from
+let getAuthToken = async () => null;
+
+/** auth.js supplies the signed-in user's token so the server can apply profile exclusions. */
+export function setAuthTokenProvider(fn) { getAuthToken = fn; }
+
+/** Fill the option panel from a profile (or reset to defaults when passed null). */
+export function applyProfile(profile) {
+  opts.servings = profile?.default_servings ?? 2;
+  opts.maxTime = profile ? profile.preferred_max_time ?? 0 : 30;
+  opts.exclude = [...(profile?.excluded_ingredients ?? [])];
+  x.time.value = String(opts.maxTime);
+  onOptionsChanged();
+}
 
 const snapshot = () => JSON.stringify({ i: getIngredients(), o: opts });
 const squash = (s) => s.toLowerCase().replace(/\s+/g, '');
@@ -77,7 +91,7 @@ x.time.addEventListener('change', () => { opts.maxTime = Number(x.time.value); o
 x.meal.addEventListener('change', () => { opts.mealType = x.meal.value; onOptionsChanged(); });
 x.pantry.addEventListener('change', () => { opts.assumePantry = x.pantry.checked; onOptionsChanged(); });
 x.excludeInput.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
+  if (e.key !== 'Enter' || e.isComposing) return; // isComposing: Korean IME still typing
   e.preventDefault();
   const parts = x.excludeInput.value.split(/[,，、]/).map((s) => s.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LEN)).filter(Boolean);
   for (const p of parts) {
@@ -134,9 +148,10 @@ async function generate(mode) {
   cancelledByUser = false;
   const timer = setTimeout(() => abortCtl.abort(), REQUEST_TIMEOUT_MS);
   try {
+    const token = await getAuthToken().catch(() => null);
     const res = await fetch('/api/recipes', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ ingredients, options: opts, previousTitles }),
       signal: abortCtl.signal,
     });
@@ -148,6 +163,7 @@ async function generate(mode) {
     st.recipes = list;
     st.previousTitles = previousTitles;
     st.lastKey = requestSnapshot;
+    sourceIngredients = ingredients;
     renderCards();
   } catch (e) {
     if (e?.name === 'AbortError' && cancelledByUser) {
@@ -207,8 +223,15 @@ function renderCards() {
 }
 
 /* ---------------- detail dialog ---------------- */
-function openDetail(r, card) {
+/**
+ * Open the detail dialog. `saved` is set when opened from "내 레시피" (the database row).
+ * saved.js listens for "recipe-opened" to set up the save / delete buttons.
+ */
+export function openDetail(r, card, saved = null) {
   openerCard = card;
+  document.dispatchEvent(new CustomEvent('recipe-opened', {
+    detail: { recipe: r, saved, sourceIngredients: saved?.source_ingredients ?? sourceIngredients },
+  }));
   x.dlgTitle.textContent = r.title;
   x.dlgSummary.textContent = r.summary;
   x.dlgMeta.textContent = `${r.servings}인분 · ⏱ ${r.cook_time_min}분 · 난이도 ${r.difficulty} · 보유 ${haveCount(r)}/${r.ingredients.length}`;
